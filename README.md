@@ -44,7 +44,7 @@ Peregrino comes in a *hybrid* package; that is: you may use it as a library (via
 ```red
 import {peregrino}!
 
-P: to :peregrino @[["command one" "command two"]]!
+P: to :peregrino [["command one" "command two"]]!
 P\benchmark ø ; and that's it!
 ```
 
@@ -63,7 +63,7 @@ peregrino ["command one" "command two"]
 All of the command-line options are also available as attributes, when creating a new benchmarker:
 
 ```red
-P: to :peregrino .minimal .warmup: 3 .timeout: 5000 @[["command one" "command two"]]!
+P: to :peregrino .minimal .warmup: 3 .timeout: 5000 [["command one" "command two"]]!
 P\benchmark ø
 ```
 
