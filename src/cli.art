@@ -130,7 +130,7 @@ pr: to :peregrino [getCommands]!
 err: try [
     pr\benchmark optRun
 ]
-unless null? err [
+if error? err [
     ; not one of ours, so let's not hide it
     if contains? @[commandTimedOut preparationFailed] err\kind [
         print ""
