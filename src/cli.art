@@ -125,7 +125,7 @@ unless null? optTimeout ->
     if optTimeout < 1 ->
         cmd\showError "Timeout must be at least 1ms"
 
-pr: to :peregrino @[getCommands]!
+pr: to :peregrino [getCommands]!
 
 err: try [
     pr\benchmark optRun
