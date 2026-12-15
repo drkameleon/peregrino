@@ -31,6 +31,17 @@ commandTimedOut: to :errorKind "Command timed out"
 preparationFailed: to :errorKind "Preparation failed"
 
 ;---------------------------
+; Running commands
+;---------------------------
+
+inShell: function [cmd][
+    ; on Windows, a command doesn't go through a shell by itself: so, there
+    ; would be no `echo`, no pipes - & no empty command, to calibrate with
+    if sys\os <> 'windows -> return cmd
+    return "cmd /s /c \"" ++ cmd ++ "\""
+]
+
+;---------------------------
 ; Running in the background
 ;---------------------------
 
@@ -45,7 +56,7 @@ runInBackground: function [cmd, bar, limit][
     ; "alive" meanwhile + stop it, if it takes longer than `limit` ms
     ; (not for measuring anything: we only know if a task is finished
     ; every ~50ms)
-    task: execute.async.code cmd
+    task: execute.async.code inShell cmd
     started: currentTime
     timedOut?: false
 
@@ -70,7 +81,7 @@ runInBackground: function [cmd, bar, limit][
 prepareRun: function [prep][
     ; run the preparation command (if any) and return its exit code
     if null? prep -> return 0
-    return get execute.code prep 'code
+    return get execute.code inShell prep 'code
 ]
 
 ;---------------------------
@@ -415,7 +426,7 @@ define :peregrino [
         loop 20 'x [
             pause 20
             'calvalues ++ to :floating scalar benchmark.get [
-                output: execute ""
+                output: execute inShell ""
             ]
             bar\increase 1
         ]
@@ -487,7 +498,7 @@ define :peregrino [
         estimated: average timings
         if estimated < 250 ->
             estimated: to :floating scalar benchmark.get [
-                output: execute cmd
+                output: execute inShell cmd
             ]
 
         return estimated
@@ -531,7 +542,7 @@ define :peregrino [
                 if zero? prepCode ->
                     prepCode: prepareRun prep
                 samples: samples ++ (benchmark.get [
-                    result: execute.code command
+                    result: execute.code inShell command
                 ])
                 unless zero? result\code ->
                     exitCode: result\code
